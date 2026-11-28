@@ -1,0 +1,40 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Yii console entry script (§3.5 of the SRS).
+ *
+ * Usage: ./yii <route>   e.g. ./yii migrate
+ */
+
+$root = __DIR__;
+
+// 1. Autoload
+require $root . '/vendor/autoload.php';
+
+// 2. Load env: prefer .env, fall back to stub.env (for uninit installs, AC-1)
+if (is_file($root . '/.env')) {
+    (new Symfony\Component\Dotenv\Dotenv())->loadEnv($root . '/.env');
+} elseif (is_file($root . '/stub.env')) {
+    (new Symfony\Component\Dotenv\Dotenv())->load($root . '/stub.env');
+}
+
+// 3. Yii2 environment constants — must be defined before Yii.php
+defined('YII_DEBUG') or define(
+    'YII_DEBUG',
+    filter_var($_ENV['APP_DEBUG'] ?? '0', FILTER_VALIDATE_BOOL)
+);
+defined('YII_ENV') or define('YII_ENV', $_ENV['APP_ENV'] ?? 'prod');
+
+// 4. Yii2 base
+require $root . '/vendor/yiisoft/yii2/Yii.php';
+
+// 5. Aliases + DSN normalization
+require $root . '/config/bootstrap.php';
+
+// 6. Config
+$config = require $root . '/config/console.php';
+
+exit((new yii\console\Application($config))->run());

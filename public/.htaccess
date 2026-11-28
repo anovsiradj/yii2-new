@@ -1,0 +1,12 @@
+# Standard Yii2 rewrite: everything that is not a real file/directory
+# is routed through the front controller.
+<IfModule mod_rewrite.c>
+    RewriteEngine on
+
+    # Block hidden files (e.g. .git, .env)
+    RewriteRule (^\.|/\.) - [F]
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule . index.php
+</IfModule>
