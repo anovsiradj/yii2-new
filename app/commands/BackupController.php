@@ -40,22 +40,27 @@ class BackupController extends Controller
         $host = $options['host'] ?? '127.0.0.1';
         $port = isset($options['port']) ? (int) $options['port'] : null;
 
+        // Credentials come from the db component as well (config/local.php may
+        // override them, FR-2.5) — the dump must use the same account as the app.
+        $username = (string) (Yii::$app->db->username ?? '');
+        $password = (string) (Yii::$app->db->password ?? '');
+
         switch ($driver) {
             case 'mysql':
-                $command = 'MYSQL_PWD=' . escapeshellarg((string) ($_ENV['DB_PASSWORD'] ?? ''))
+                $command = 'MYSQL_PWD=' . escapeshellarg($password)
                     . ' mysqldump'
                     . ' --host=' . escapeshellarg($host)
                     . ($port !== null ? ' --port=' . $port : '')
-                    . ' --user=' . escapeshellarg((string) ($_ENV['DB_USERNAME'] ?? 'root'))
+                    . ' --user=' . escapeshellarg($username)
                     . ' ' . escapeshellarg($database);
                 break;
 
             case 'pgsql':
-                $command = 'PGPASSWORD=' . escapeshellarg((string) ($_ENV['DB_PASSWORD'] ?? ''))
+                $command = 'PGPASSWORD=' . escapeshellarg($password)
                     . ' pg_dump'
                     . ' --host=' . escapeshellarg($host)
                     . ($port !== null ? ' --port=' . $port : '')
-                    . ' --username=' . escapeshellarg((string) ($_ENV['DB_USERNAME'] ?? ''))
+                    . ' --username=' . escapeshellarg($username)
                     . ' ' . escapeshellarg($database);
                 break;
 

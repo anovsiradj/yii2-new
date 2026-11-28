@@ -81,7 +81,10 @@ $config = [
             'dsn' => (string) ($_ENV['DB_DSN'] ?? 'mysql:host=127.0.0.1;port=3306;dbname=myapp'),
             'username' => (string) ($_ENV['DB_USERNAME'] ?? 'root'),
             'password' => (string) ($_ENV['DB_PASSWORD'] ?? ''),
-            'charset' => 'utf8mb4',
+            // No hard-coded charset: `utf8mb4` is MySQL/MariaDB-specific and
+            // PostgreSQL's PDO driver maps `charset` to client_encoding, which
+            // rejects utf8mb4. Yii applies `SET NAMES utf8mb4` for MySQL on its
+            // own and leaves PostgreSQL on the server default (NFR-4).
         ],
         'authManager' => [
             'class' => DbManager::class,

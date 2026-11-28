@@ -59,7 +59,7 @@ $config = [
             'dsn' => (string) ($_ENV['DB_DSN'] ?? 'mysql:host=127.0.0.1;port=3306;dbname=myapp'),
             'username' => (string) ($_ENV['DB_USERNAME'] ?? 'root'),
             'password' => (string) ($_ENV['DB_PASSWORD'] ?? ''),
-            'charset' => 'utf8mb4',
+            // No hard-coded charset — see config/web.php (driver-specific, NFR-4).
         ],
         'authManager' => [
             'class' => DbManager::class,
