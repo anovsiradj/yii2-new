@@ -1,0 +1,97 @@
+<?php
+
+declare(strict_types=1);
+
+namespace app\modules\admin;
+
+use yii\base\BootstrapInterface;
+use yii\web\Application as WebApplication;
+
+/**
+ * Admin module — the application boundary example (FR-3.1..FR-3.5).
+ *
+ * A module is a sub-application inside the main app. Extraction to a standalone
+ * application is mechanical (FR-3.5): add an entry script + config tree + Nginx
+ * server block; the module code, app/services/ and app/models/ stay untouched.
+ *
+ * This module implements BootstrapInterface so it participates in the
+ * application bootstrap phase (registered under `bootstrap` in config/web.php),
+ * which runs BEFORE the request and BEFORE the session opens (FR-4.2).
+ */
+class Module extends \yii\base\Module implements BootstrapInterface
+{
+    /**
+     * {@inheritdoc}
+     */
+    public $controllerNamespace = 'app\modules\admin\controllers';
+
+    /**
+     * {@inheritdoc}
+     */
+    public $defaultRoute = 'default';
+
+    public function bootstrap($app): void
+    {
+        if (!$app instanceof WebApplication) {
+            return; // console app: no session, no URL rules to add.
+        }
+
+        // --- Session isolation (FR-4.1/FR-4.2/FR-4.3) ---------------------------
+        // The admin realm owns a separate session cookie (${APP_CODE}_admin_session).
+        // The name must be set BEFORE the session opens — and ONLY for requests
+        // that actually target this module: renaming on every request would pull
+        // the public site into the admin realm, while the requirement is that
+        // BOTH sessions coexist in the same browser without collision.
+        if ($this->handlesRequest($app)) {
+            if ($app->has('session') && !$app->session->getIsActive()) {
+                $app->session->setName(
+                    $this->params['sessionName']
+                        ?? (($_ENV['APP_CODE'] ?? 'app') . '_admin_session')
+                );
+            }
+            // FALLBACK (FR-4.4): if something opened the session before this point,
+            // app\modules\admin\controllers\BaseController::beforeAction() re-applies
+            // the name (PHP allows renaming between requests, not mid-session).
+
+            // --- Identity cookie isolation (FR-2.4, FR-4.5) -------------------------
+            // The auto-login cookie is a SECOND channel that carries the identity
+            // across requests: a shared name would re-authenticate the admin in the
+            // public realm (and vice versa), even with separate session cookies.
+            // The admin realm therefore owns `${APP_CODE}_admin_identity`, while the
+            // public site keeps `${APP_CODE}_identity`.
+            $app->user->identityCookie['name'] = $this->params['identityCookieName']
+                ?? (($_ENV['APP_CODE'] ?? 'app') . '_admin_identity');
+        }
+
+        // --- URL rules (FR-3.3) ---------------------------------------------------
+        $app->urlManager->addRules([
+            'admin' => 'admin/default/index',
+            'admin/<controller:\w+>/<action:\w+>' => 'admin/<controller>/<action>',
+        ], false);
+
+        // --- RBAC (FR-3.3/FR-9.3) -------------------------------------------------
+        // Route permissions (`admin/*`, `admin/<controller>/<action>`) are seeded by
+        // `./yii rbac/init`. Enforcement happens via AccessControl on the module's
+        // base controller: app\modules\admin\controllers\BaseController.
+    }
+
+    /**
+     * Whether the current request targets this module (e.g. /admin, /admin/user/index).
+     *
+     * The admin session realm is entered by URL prefix, so the module can decide
+     * in the bootstrap phase — before routing and before the session opens —
+     * whether this request belongs to the admin realm (FR-4.2).
+     *
+     * The raw REQUEST_URI is used on purpose: yii\web\Request::getPathInfo()
+     * throws when the URI cannot be resolved (console, early bootstrap, tests
+     * without a request context), and this check must never break the boot.
+     */
+    private function handlesRequest(WebApplication $app): bool
+    {
+        $prefix = $this->getUniqueId(); // 'admin' — the module id in the URL
+        $uri = (string) ($_SERVER['REQUEST_URI'] ?? '');
+        $path = trim((string) (parse_url($uri, PHP_URL_PATH) ?: ''), '/');
+
+        return $path === $prefix || str_starts_with($path, $prefix . '/');
+    }
+}
