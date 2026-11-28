@@ -1,0 +1,148 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Post-create personalization script (FR-1.2, FR-13.4).
+ *
+ * Runs automatically after `composer create-project anovsiradj/yii2-new my-app`
+ * (see scripts.post-create-project-cmd in composer.json), and can also be run
+ * manually after a `git clone` + `composer install`.
+ *
+ * It:
+ *   - prompts for APP_NAME, APP_CODE and APP_URL (defaults derived from the
+ *     project directory name),
+ *   - updates composer.json name/description/keywords,
+ *   - copies config/stub.local.php -> config/local.php (only if absent) and
+ *     writes a random 32-character cookieValidationKey into it,
+ *   - copies stub.env -> .env (only if absent; warns on skip),
+ *   - prints the post-install checklist.
+ *
+ * Idempotent (AC-1): existing .env and config/local.php are never overwritten —
+ * re-running with defaults only updates composer.json metadata.
+ */
+
+const EXIT_OK = 0;
+
+$root = __DIR__;
+$dirName = basename($root);
+
+echo "\nanovsiradj/yii2-new — application personalization\n";
+echo "=================================================\n\n";
+
+/**
+ * Prompt the user; fall back to the default when input is empty or unavailable
+ * (e.g. composer create-project --no-interaction).
+ */
+function init_prompt(string $question, string $default): string
+{
+    echo $question . ' [' . $default . ']: ';
+    $answer = function_exists('readline') ? readline() : fgets(STDIN);
+
+    return ($answer === false || $answer === null || trim((string) $answer) === '')
+        ? $default
+        : trim((string) $answer);
+}
+
+/**
+ * Replace `KEY="value"` / `KEY=value` in .env content.
+ */
+function init_env_set(string $content, string $key, string $value): string
+{
+    $line = $key . '="' . addslashes($value) . '"';
+
+    return preg_replace('/^' . preg_quote($key, '/') . '=.*$/m', $line, $content);
+}
+
+// ---------------------------------------------------------------------------
+// 1. Prompt: APP_NAME, APP_CODE, APP_URL — defaults derived from the project
+//    directory name (FR-1.2). "my-app" -> "My App" / "my_app".
+// ---------------------------------------------------------------------------
+$human = ucwords(str_replace(['-', '_', '.'], ' ', $dirName));
+$machine = preg_replace('/[^a-z0-9]+/', '_', strtolower($dirName));
+
+$appName = init_prompt('App name (APP_NAME)', $human ?: 'My Application');
+$appCode = init_prompt('App code (APP_CODE)', $machine ?: 'app');
+$appUrl = init_prompt('App URL (APP_URL)', 'http://localhost:8080');
+
+// APP_CODE must be machine-safe: session/cookie/cache prefixes derive from it.
+$appCode = preg_replace('/[^a-z0-9_]+/', '_', strtolower($appCode));
+
+// ---------------------------------------------------------------------------
+// 2. stub.env -> .env (only if absent; warn on skip, AC-1) + prompted values
+//    An existing .env is NEVER touched: re-running init must not overwrite the
+//    developer's configuration (AC-1).
+// ---------------------------------------------------------------------------
+$envFile = $root . '/.env';
+if (is_file($envFile)) {
+    echo "  ! .env already exists, left untouched (edit it manually if needed)\n";
+} else {
+    copy($root . '/stub.env', $envFile);
+    echo "  - .env created from stub.env\n";
+
+    $env = (string) file_get_contents($envFile);
+    $env = init_env_set($env, 'APP_NAME', $appName);
+    $env = init_env_set($env, 'APP_CODE', $appCode);
+    $env = init_env_set($env, 'APP_URL', $appUrl);
+    file_put_contents($envFile, $env);
+    echo "  - .env updated (APP_NAME, APP_CODE, APP_URL)\n";
+}
+
+// ---------------------------------------------------------------------------
+// 3. composer.json — name/description/keywords (FR-1.2)
+// ---------------------------------------------------------------------------
+$composerFile = $root . '/composer.json';
+$composer = json_decode((string) file_get_contents($composerFile), true, 512, JSON_THROW_ON_ERROR);
+$vendor = str_contains((string) ($composer['name'] ?? ''), '/')
+    ? explode('/', $composer['name'])[0]
+    : 'app';
+// Composer package names use dashes; APP_CODE keeps underscores (it becomes a
+// cookie/cache prefix).
+$packageName = preg_replace('/[^a-z0-9]+/', '-', strtolower($appCode)) ?: 'app';
+$composer['name'] = $vendor . '/' . $packageName;
+$composer['description'] = $appName;
+$composer['keywords'] = array_values(array_unique(['yii2', $packageName]));
+file_put_contents($composerFile, json_encode($composer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
+echo "  - composer.json updated (name, description, keywords)\n";
+
+// ---------------------------------------------------------------------------
+// 4. config/local.php — from stub.local.php (only if absent) + random
+//    cookieValidationKey (FR-1.2/FR-2.6/NFR-1.4). An existing config/local.php
+//    is NEVER touched (AC-1). Session names are NOT written here: they derive
+//    from APP_CODE (FR-2.4/FR-4.1/FR-4.3).
+// ---------------------------------------------------------------------------
+$localFile = $root . '/config/local.php';
+$stubLocalFile = $root . '/config/stub.local.php';
+
+if (is_file($localFile)) {
+    echo "  ! config/local.php already exists, left untouched\n";
+} else {
+    copy($stubLocalFile, $localFile);
+    echo "  - config/local.php created from config/stub.local.php\n";
+
+    $local = (require $localFile);
+    if (!is_array($local)) {
+        $local = [];
+    }
+    $local = array_merge(['components' => []], $local);
+    $local['components']['request']['cookieValidationKey'] = bin2hex(random_bytes(16)); // 32 chars
+    $export = var_export($local, true);
+    file_put_contents($localFile, "<?php\n\nreturn {$export};\n");
+    echo "  - config/local.php: random cookieValidationKey written\n";
+}
+
+// ---------------------------------------------------------------------------
+// 5. Post-install checklist (FR-13.4)
+// ---------------------------------------------------------------------------
+echo "\nNext steps:\n";
+echo "  1. Edit .env and set your DB credentials (DB_DBNAME / DB_DSN, DB_USERNAME, DB_PASSWORD).\n";
+echo "  2. Run:            php yii migrate\n";
+echo "  3. Seed RBAC:      php yii rbac/init\n";
+echo "  4. Create admin:   php yii user/create-admin admin@example.test password\n";
+echo "  5. Start server:   php yii serve   (or: php -S localhost:8080 -t public)\n";
+echo "  6. Open:           {$appUrl}/      (public site)\n";
+echo "                     {$appUrl}/admin (admin module)\n";
+echo "  7. Run tests:      composer test\n\n";
+
+exit(EXIT_OK);
