@@ -12,7 +12,8 @@ $root = dirname(__DIR__);
 // 1. Autoload
 require $root . '/vendor/autoload.php';
 
-// 2. Load env: prefer .env, fall back to stub.env (for uninit installs, AC-1)
+// 2. Load env with symfony/dotenv: prefer .env, fall back to stub.env
+//    (for uninit installs, AC-1)
 if (is_file($root . '/.env')) {
     (new Symfony\Component\Dotenv\Dotenv())->loadEnv($root . '/.env');
 } elseif (is_file($root . '/stub.env')) {
