@@ -1,0 +1,15 @@
+# Codeception Test Suite Configuration — functional (FR-11.3)
+actor: FunctionalTester
+modules:
+    enabled:
+        - Asserts
+        - Tests\Support\Helper\Functional
+        - Yii2:
+            configFile: 'config/test.php'
+            cleanup: true
+            # Rebuild the application for every request, exactly like PHP-FPM
+            # does in production. Without it the app instance (and therefore the
+            # session name set during bootstrap) leaks across requests inside a
+            # single test — e.g. the admin session name would stick to the
+            # following public request and break the realm isolation (FR-4.2).
+            recreateApplication: true
