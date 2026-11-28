@@ -1,0 +1,69 @@
+{
+    "name": "anovsiradj/yii2-new",
+    "description": "Yii2 application template with modular-monolith layout.",
+    "type": "project",
+    "license": "BSD-3-Clause",
+    "minimum-stability": "stable",
+    "prefer-stable": false,
+    "require": {
+        "php": ">=8.3",
+        "yiisoft/yii2": "@dev",
+        "yiisoft/yii2-bootstrap5": "@dev",
+        "npm-asset/bootstrap": "^5.3",
+        "npm-asset/bootstrap-icons": "^1.11",
+        "symfony/dotenv": "^6.4 || ^7.0",
+        "symfony/var-dumper": "^6.4 || ^7.0",
+        "npm-asset/jquery": "^3.7",
+        "npm-asset/punycode": "^2.3",
+        "npm-asset/inputmask": "^5.0",
+        "npm-asset/yii2-pjax": "^2.0"
+    },
+    "require-dev": {
+        "codeception/codeception": "^5.0",
+        "codeception/module-asserts": "^3.0",
+        "codeception/module-db": "^3.0",
+        "codeception/module-phpbrowser": "^3.0",
+        "codeception/module-yii2": "^1.1",
+        "yiisoft/yii2-coding-standards": "@dev",
+        "yiisoft/yii2-gii": "@dev"
+    },
+    "autoload": {
+        "psr-4": {
+            "app\\": "app/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "yiisoft/yii2-composer": true
+        },
+        "process-timeout": 1800
+    },
+    "repositories": [
+        {
+            "type": "composer",
+            "url": "https://asset-packagist.org"
+        }
+    ],
+    "scripts": {
+        "post-create-project-cmd": [
+            "php init"
+        ],
+        "test": "vendor/bin/codecept run"
+    },
+    "extra": {
+        "yii\\composer\\Installer::postCreateProject": {
+            "setPermission": [
+                {
+                    "runtime": "0777",
+                    "storage": "0777",
+                    "public/assets": "0777",
+                    "yii": "0755"
+                }
+            ]
+        }
+    },
+    "keywords": [
+        "yii2",
+        "yii2_new"
+    ]
+}
