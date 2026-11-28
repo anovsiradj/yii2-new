@@ -1,0 +1,27 @@
+/*
+ * Minimal public-site CSS (FR-6.5).
+ * Direct-use tier: served as-is, published to public/assets/<hash>/ at runtime.
+ */
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.wrap {
+    flex: 1 0 auto;
+}
+
+.site-footer {
+    flex-shrink: 0;
+    margin-top: 2rem;
+    padding: 1rem 0;
+    border-top: 1px solid #dee2e6;
+    color: #6c757d;
+    font-size: 0.875rem;
+}
+
+.list-structure {
+    columns: 2;
+    font-size: 0.875rem;
+}
