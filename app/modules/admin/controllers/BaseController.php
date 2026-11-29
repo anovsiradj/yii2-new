@@ -8,7 +8,7 @@ use Yii;
 use yii\filters\AccessControl;
 
 /**
- * Base controller for ALL admin-module controllers (FR-9.3/FR-4.4).
+ * Base controller for ALL admin-module controllers (FR-10.3/FR-4.4).
  *
  * - Enforces RBAC: every action requires the `admin` role (permission mapping:
  *   admin/default/index -> `admin/default/index`, module-wide -> `admin/*`).
@@ -35,7 +35,7 @@ abstract class BaseController extends \yii\web\Controller
                     ['actions' => ['login'], 'allow' => true, 'roles' => ['?']],
                     // Logout stays available to any authenticated user.
                     ['actions' => ['logout'], 'allow' => true, 'roles' => ['@']],
-                    // Everything else requires the `admin` RBAC role (FR-9.3).
+                    // Everything else requires the `admin` RBAC role (FR-10.3).
                     // Authenticated non-admins get 403 here (AC-6).
                     ['allow' => true, 'roles' => ['admin']],
                 ],

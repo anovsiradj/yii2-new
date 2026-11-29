@@ -14,7 +14,7 @@ use yii\rbac\DbManager;
  * a demo `post` table for app\services\PostService, then seeds:
  *   - user #1 admin@example.test / admin123  (assigned RBAC role `admin`)
  *   - user #2 user@example.test  / user123   (no role)
- *   - RBAC items: permissions site/* + admin/*, roles admin + user (FR-9.2).
+ *   - RBAC items: permissions site/* + admin/*, roles admin + user (FR-10.2).
  */
 final class TestDatabase
 {
@@ -104,6 +104,6 @@ final class TestDatabase
         $auth->addChild($roleAdmin, $permSite);
         $auth->addChild($roleUser, $permSite);
 
-        $auth->assign($roleAdmin, '1'); // default assignment: user id 1 -> admin (FR-9.2)
+        $auth->assign($roleAdmin, '1'); // default assignment: user id 1 -> admin (FR-10.2)
     }
 }

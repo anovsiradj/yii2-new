@@ -8,7 +8,7 @@ use Yii;
 use yii\console\Controller;
 
 /**
- * RBAC seeding (FR-9.1/FR-9.2).
+ * RBAC seeding (FR-10.1/FR-10.2).
  *
  * ./yii rbac/init seeds:
  *   - permission `site/*`  — every public-site route
@@ -17,7 +17,7 @@ use yii\console\Controller;
  *   - role `user`          — site/*
  *   - default assignment   — user id 1 -> role `admin` (when user 1 exists)
  *
- * Route-permission mapping convention (FR-9.4):
+ * Route-permission mapping convention (FR-10.4):
  *   admin/post/index -> permission `admin/post/index`
  *   admin/post/*     -> permission `admin/post/*`  (used by AccessControl)
  */
@@ -51,7 +51,7 @@ class RbacController extends Controller
             }
         }
 
-        // Default assignment: user id 1 -> admin (FR-9.2) -----------------------------
+        // Default assignment: user id 1 -> admin (FR-10.2) -----------------------------
         $adminUser = \app\models\User::findOne(['id' => 1]);
         if ($adminUser !== null && !$auth->getAssignment('admin', (string) $adminUser->id)) {
             $auth->assign($roleAdmin, (string) $adminUser->id);

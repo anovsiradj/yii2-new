@@ -10,7 +10,7 @@ use Yii;
 use Codeception\Test\Unit;
 
 /**
- * Unit test for app\services\PostService (FR-11.3).
+ * Unit test for app\services\PostService (FR-12.3).
  *
  * Covers all four persistence styles the service demonstrates (FR-5.2):
  * ActiveRecord read, ActiveRecord write, Query Builder, raw SQL.

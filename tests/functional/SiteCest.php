@@ -7,7 +7,7 @@ namespace Tests\Functional;
 use Tests\Support\FunctionalTester;
 
 /**
- * Functional test for the default SiteController::actionIndex() (FR-11.3).
+ * Functional test for the default SiteController::actionIndex() (FR-12.3).
  */
 final class SiteCest
 {
