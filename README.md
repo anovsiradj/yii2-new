@@ -175,6 +175,10 @@ runs the whole suite on PHP 8.3.
 
 ## Add a module
 
+The convention is `app/modules/<id>/Module.php` (namespace `app\modules\<id>`),
+registered in `config/web.php`, optionally with a config fragment at
+`config/modules/<id>.php`. With `<id>` = `api`:
+
 1. `mkdir -p app/modules/api`
 2. Create `app/modules/api/Module.php` (namespace `app\modules\api`), extending
    `yii\base\Module`. Implement `BootstrapInterface` if it needs URL rules or
@@ -214,8 +218,10 @@ The `admin` module is the application-boundary example:
 - Every admin controller extends `BaseController`, which enforces
   `AccessControl` with the RBAC role `admin` — authenticated non-admins get 403.
 - Admin identity uses the same `app\models\User` as the public site (FR-4.5).
+  A **separate admin identity table** is an extension, not part of the template
+  (out of scope per FR-4.5) — swap `user.identityClass` if a project needs it.
 
-**Route-permission convention (FR-9.4):** route `admin/post/index` maps to
+**Route-permission convention (FR-10.4):** route `admin/post/index` maps to
 permission `admin/post/index`; the module-wide wildcard is `admin/*`.
 
 ## Uploads & backups
@@ -245,7 +251,8 @@ Three tiers (FR-6):
 The template **must run without a build step**. To use Vite later (not shipped):
 
 1. Add `package.json` with `vite`, configure `build.outDir` → `public/assets/build`.
-2. Reference the output from a bundle with
+2. Register the shipped `app/assets/BuildAsset.php` bundle — it already points
+   at the compiled output with
    `basePath = '@webroot/assets/build'`, `baseUrl = '@web/assets/build'`.
 3. Keep `public/assets/` gitignored — it is regenerated on deploy
    (`forceCopy` is `true` in dev, `false` in prod, driven by `APP_ENV`).
