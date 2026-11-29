@@ -167,6 +167,12 @@ every environment, including `composer install --no-dev` production installs.
 PHP 8.1 / 8.2 are not supported by the pinned `yiisoft/yii2` dev branch
 (requires ≥ 8.3).
 
+On PHP 8.3 `composer install` succeeds, but the locked dev toolchain
+(`symfony/console` 8.2, `phpunit` 13) uses PHP 8.4 syntax and `composer test`
+dies with a parse error. Use `composer install --no-dev` there, or pin
+`phpunit/phpunit ^12` plus `symfony/* ^7` in `require-dev` — that combination
+runs the whole suite on PHP 8.3.
+
 ## Add a module
 
 1. `mkdir -p app/modules/api`
