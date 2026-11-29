@@ -11,8 +11,7 @@ has a clear module boundary, a service layer, and a lifecycle-based folder tree.
 > Modules are the application boundary. Separate applications are a deployment
 > decision you earn later, when infrastructure forces it.
 
-- PHP 8.3+ (runtime) · PHP 8.4.1+ for the dev toolchain · Yii 2 (dev branch,
-  `@dev`) · Bootstrap 5 · Codeception 5
+- PHP 8.5+ · Yii 2 (dev branch, `@dev`) · Bootstrap 5 · Codeception 5
 - Single entry point, single `config/` tree, single deployment artefact
 - Docroot at `public/` — nothing else is web-accessible
 - No build step required to run
@@ -160,18 +159,13 @@ every environment, including `composer install --no-dev` production installs.
 
 | Target | Runtime (`composer install --no-dev`) | Dev toolchain (`composer install`) |
 |---|---|---|
-| PHP 8.3 | supported | not supported — PHPUnit 13 needs ≥ 8.4.1 |
-| PHP 8.4 | supported | supported (≥ 8.4.1) |
 | PHP 8.5 | supported | supported |
 
-PHP 8.1 / 8.2 are not supported by the pinned `yiisoft/yii2` dev branch
-(requires ≥ 8.3).
-
-On PHP 8.3 `composer install` succeeds, but the locked dev toolchain
-(`symfony/console` 8.2, `phpunit` 13) uses PHP 8.4 syntax and `composer test`
-dies with a parse error. Use `composer install --no-dev` there, or pin
-`phpunit/phpunit ^12` plus `symfony/* ^7` in `require-dev` — that combination
-runs the whole suite on PHP 8.3.
+The composer package requires `"php": ">=8.5"`, so PHP 8.4 and older are
+outside the support matrix — Composer's platform check refuses to install and
+to boot there. The pinned `yiisoft/yii2` dev branch already requires PHP ≥ 8.3;
+the application raises the floor to 8.5 so the runtime and the dev toolchain
+(PHPUnit 13) share one version.
 
 ## Add a module
 
@@ -342,4 +336,4 @@ Apache: a standard `.htaccess` ships in `public/`.
 
 ## License
 
-BSD-3-Clause
+MIT
