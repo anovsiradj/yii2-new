@@ -23,6 +23,16 @@ use yii\rbac\DbManager;
 // entry scripts BEFORE this file — §3.5). This file is a pure config array.
 $code = (string) ($_ENV['APP_CODE'] ?? 'app');
 
+// Asset publishing flags (NFR-2.2). The defaults are disk-efficient: assets
+// are published as SYMLINKS, so nothing is duplicated on disk and a source
+// edit is visible immediately. `forceCopy` therefore stays off; it is only
+// turned on automatically when `linkAssets` is disabled, because without
+// symlinks the published copy has to be refreshed by hand.
+// Each flag can be overridden per deployment through the environment.
+$linkAssets = (int) ($_ENV['YII_ASSETMANAGER_LINKASSETS'] ?? 1) === 1;
+$forceCopy = (int) ($_ENV['YII_ASSETMANAGER_FORCECOPY'] ?? ($linkAssets ? 0 : 1)) === 1;
+$appendTimestamp = (int) ($_ENV['YII_ASSETMANAGER_APPENDTIMESTAMP'] ?? 1) === 1;
+
 $config = [
     'id' => 'yii2-new',
     // FR-2.3: APP_NAME becomes Yii::$app->name.
@@ -106,9 +116,17 @@ $config = [
             'hostInfo' => (string) ($_ENV['APP_URL'] ?? '') ?: null,
             'rules' => [],
         ],
-        // NFR-2.2: re-publish assets on every request outside prod; copy-once in prod.
+        // NFR-2.2: disk-efficient asset publishing.
+        //   linkAssets      = true  → published as symlinks (no copy on disk)
+        //   forceCopy       = false → never re-copy (moot while linkAssets is on)
+        //   appendTimestamp = true  → ?v=<mtime> on every asset URL (cache busting)
+        //   dirMode/fileMode= 0777  → the web-server user may always write
         'assetManager' => [
-            'forceCopy' => YII_ENV !== 'prod',
+            'forceCopy' => $forceCopy,
+            'linkAssets' => $linkAssets,
+            'appendTimestamp' => $appendTimestamp,
+            'dirMode' => 0777,
+            'fileMode' => 0777,
         ],
     ],
     'modules' => [

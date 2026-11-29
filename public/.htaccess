@@ -1,5 +1,10 @@
 # Standard Yii2 rewrite: everything that is not a real file/directory
 # is routed through the front controller.
+
+# Asset bundles are published as symlinks (assetManager.linkAssets = true),
+# so Apache has to follow them.
+Options FollowSymLinks
+
 <IfModule mod_rewrite.c>
     RewriteEngine on
 
