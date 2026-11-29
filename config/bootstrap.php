@@ -46,8 +46,12 @@ if (!empty($_ENV['APP_URL'])) {
 }
 
 // --- DB name normalization (FR-2.8): DB_DBNAME > DB_NAME > DB_DATABASE -------
+// An EMPTY value does not count as "set": DB_NAME="" must fall through to
+// DB_DATABASE instead of winning with an empty name.
 if (empty($_ENV['DB_DBNAME'])) {
-    $_ENV['DB_DBNAME'] = $_ENV['DB_NAME'] ?? ($_ENV['DB_DATABASE'] ?? '');
+    $_ENV['DB_DBNAME'] = !empty($_ENV['DB_NAME'])
+        ? (string) $_ENV['DB_NAME']
+        : (string) ($_ENV['DB_DATABASE'] ?? '');
 }
 
 // --- DSN (FR-2.9): used verbatim if set and non-empty; built from parts if not.
