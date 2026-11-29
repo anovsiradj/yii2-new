@@ -248,8 +248,34 @@ The template **must run without a build step**. To use Vite later (not shipped):
 2. Register the shipped `app/assets/BuildAsset.php` bundle — it already points
    at the compiled output with
    `basePath = '@webroot/assets/build'`, `baseUrl = '@web/assets/build'`.
-3. Keep `public/assets/` gitignored — it is regenerated on deploy
-   (`forceCopy` is `true` in dev, `false` in prod, driven by `APP_ENV`).
+3. Keep `public/assets/` gitignored — it is regenerated on deploy.
+
+### Asset publishing
+
+Publishing is disk-efficient by default: assets are published as **symlinks**,
+so nothing is duplicated on disk and a source edit is visible immediately
+(NFR-2.2).
+
+| Setting | Default | Effect |
+|---|---|---|
+| `linkAssets` | `true` | publish as symlinks — no copy on disk |
+| `forceCopy` | `false` | never re-copy (turned on automatically when `linkAssets` is off) |
+| `appendTimestamp` | `true` | every asset URL gets `?v=<mtime>` (cache busting) |
+| `dirMode` / `fileMode` | `0777` | the web-server user may always write |
+
+Each flag can be overridden per deployment through the environment:
+
+```env
+YII_ASSETMANAGER_LINKASSETS=1
+YII_ASSETMANAGER_FORCECOPY=0
+YII_ASSETMANAGER_APPENDTIMESTAMP=1
+```
+
+Put them in `.env` (loaded by `symfony/dotenv`) — a shell export only reaches
+them when PHP's `variables_order` contains `E` (`$_ENV` is otherwise empty).
+
+Apache needs `Options FollowSymLinks` for symlinked assets — the shipped
+`public/.htaccess` already contains it. Nginx follows symlinks by default.
 
 ## Test
 
