@@ -2,11 +2,11 @@
     "name": "anovsiradj/yii2-new",
     "description": "Yii2 application template with modular-monolith layout.",
     "type": "project",
-    "license": "BSD-3-Clause",
+    "license": "MIT",
     "minimum-stability": "stable",
     "prefer-stable": false,
     "require": {
-        "php": ">=8.3",
+        "php": ">=8.5",
         "yiisoft/yii2": "@dev",
         "yiisoft/yii2-bootstrap5": "@dev",
         "npm-asset/bootstrap": "^5.3",
