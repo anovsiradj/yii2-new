@@ -332,6 +332,13 @@ before/after layout — is documented in
 `config/web.php` only when `APP_ENV !== 'prod'`; a `--no-dev` production
 install has no code generator.
 
+Assets are published as symlinks (see [Asset publishing](#asset-publishing)),
+so the app fails with HTTP 500 while `vendor/` is being rewritten — the
+symlink target does not exist for a moment. Run `composer install` **before**
+you point traffic at the new release; the published symlinks heal themselves
+as soon as the vendor tree is back. `public/assets/` is regenerated on every
+request and may be deleted at any time.
+
 Nginx reference:
 
 ```nginx
