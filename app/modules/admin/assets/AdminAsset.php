@@ -7,6 +7,7 @@ namespace app\modules\admin\assets;
 use yii\bootstrap5\BootstrapAsset;
 use yii\bootstrap5\BootstrapPluginAsset;
 use yii\web\AssetBundle;
+use yii\web\YiiAsset;
 
 /**
  * Admin-module asset bundle (FR-6.1 tier "bundle class", NFR-2.3).
@@ -22,5 +23,8 @@ class AdminAsset extends AssetBundle
     public $depends = [
         BootstrapAsset::class,      // Bootstrap 5 CSS
         BootstrapPluginAsset::class, // Bootstrap 5 JS (navbar collapse, dropdowns, ...)
+        // YiiAsset ships yii.js — it is what turns `data-method="post"` links
+        // (the Logout link in the admin layout) into a real POST request.
+        YiiAsset::class,
     ];
 }

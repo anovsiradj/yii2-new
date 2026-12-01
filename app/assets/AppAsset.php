@@ -6,6 +6,7 @@ namespace app\assets;
 
 use yii\bootstrap5\BootstrapAsset;
 use yii\web\AssetBundle;
+use yii\web\YiiAsset;
 
 /**
  * Public-site asset bundle (FR-6.5).
@@ -30,5 +31,9 @@ class AppAsset extends AssetBundle
     /** @var string[] */
     public $depends = [
         BootstrapAsset::class, // Bootstrap 5 CSS (FR-6.5)
+        // YiiAsset ships yii.js — it is what turns `data-method="post"` links
+        // (the Logout link in the layout) into a real POST request. Without it
+        // the attribute is inert and the browser follows the link with GET.
+        YiiAsset::class,
     ];
 }
