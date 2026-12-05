@@ -33,7 +33,7 @@ class Acceptance extends Module
     /**
      * Acceptance tests need a REAL web server (PhpBrowser). Skip the test when
      * none is listening, so `composer test` (which runs all suites, FR-12.6)
-     * still passes on a fresh install (AC-10). Start one with:
+     * still passes on a fresh install (AC-11). Start one with:
      *
      *     php -S 127.0.0.1:8080 -t public
      *

@@ -1,11 +1,12 @@
-# Codeception Test Suite Configuration — acceptance (FR-11.1/FR-11.3)
+# Codeception Test Suite Configuration — acceptance (FR-12.3)
 #
 # Acceptance tests run against a REAL web server. Start one first:
 #     php -S 127.0.0.1:8080 -t public
 # then run:
 #     vendor/bin/codecept run acceptance
 #
-# `composer test` skips this suite (see scripts.test in composer.json).
+# `composer test` runs every suite; without a server the acceptance test skips
+# itself (see Tests\Support\Helper\Acceptance::skipIfNoServer()).
 actor: AcceptanceTester
 modules:
     enabled:

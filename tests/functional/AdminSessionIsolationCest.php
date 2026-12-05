@@ -7,7 +7,7 @@ namespace Tests\Functional;
 use Tests\Support\FunctionalTester;
 
 /**
- * Admin session isolation (FR-12.3, FR-4.1..FR-4.5, AC-5/AC-9).
+ * Admin session isolation (FR-12.3, FR-4.1..FR-4.5, AC-5/AC-10).
  *
  * The admin module must live in its own session realm: a separate cookie name,
  * set before the session opens, so admin and public sessions coexist without
@@ -117,6 +117,6 @@ final class AdminSessionIsolationCest
 
         $I->amOnPage('/admin/default/index');
 
-        $I->seeResponseCodeIs(403); // AC-9: 403 for authenticated non-admins.
+        $I->seeResponseCodeIs(403); // AC-10: 403 for authenticated non-admins.
     }
 }
