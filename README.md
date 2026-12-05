@@ -20,8 +20,16 @@ has a clear module boundary, a service layer, and a lifecycle-based folder tree.
 
     composer create-project anovsiradj/yii2-new my-app
 
-The `init` step runs automatically and prompts for `APP_NAME`, `APP_CODE` and
-`APP_URL`, then:
+> **Not published on Packagist yet** — the command above fails with
+> `package_not_found` until the package is released. Clone the repository
+> instead:
+
+    git clone git@github.com:anovsiradj/yii2-new.git my-app
+    cd my-app
+    composer install
+    php init
+
+`init` prompts for `APP_NAME`, `APP_CODE` and `APP_URL`, then:
 
 - copies `stub.env` → `.env` (only if `.env` is absent) and writes the prompted
   values into it,
@@ -32,11 +40,6 @@ The `init` step runs automatically and prompts for `APP_NAME`, `APP_CODE` and
 
 `init` is idempotent: an existing `.env` or `config/local.php` is **never**
 overwritten — re-running it only refreshes the `composer.json` metadata.
-
-Starting from a `git clone` instead? Run the same steps manually:
-
-    composer install
-    php init
 
 Without `init` the app still boots: the entry scripts fall back to `stub.env`
 when `.env` is missing (AC-1).
@@ -256,7 +259,7 @@ The template **must run without a build step**. To use Vite later (not shipped):
 
 Publishing is disk-efficient by default: assets are published as **symlinks**,
 so nothing is duplicated on disk and a source edit is visible immediately
-(NFR-2.2).
+(NFR-2).
 
 | Setting | Default | Effect |
 |---|---|---|
@@ -356,7 +359,7 @@ server {
 
     location ~ \.php$ {
         include fastcgi_params;
-        fastcgi_pass unix:/run/php/php8.2-fpm.sock;
+        fastcgi_pass unix:/run/php/php8.5-fpm.sock;
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
     }
 
