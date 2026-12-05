@@ -7,7 +7,6 @@ namespace Tests\Support\Helper;
 use Codeception\Module;
 use PHPUnit\Framework\SkippedWithMessageException;
 
-// here you can define custom actions for all acceptance tests
 class Acceptance extends Module
 {
     public const HOST = '127.0.0.1';
