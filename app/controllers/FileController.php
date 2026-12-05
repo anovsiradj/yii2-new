@@ -12,7 +12,7 @@ use yii\web\Response;
  * Placeholder download controller (FR-8.5).
  *
  * Uploads live in storage/uploads — deliberately OUTSIDE the docroot — so every
- * download flows through this action and can be authorized (NFR-1.2).
+ * download flows through this action and can be authorized (NFR-1).
  *
  * AUTHORIZATION IS THE APPLICATION'S RESPONSIBILITY: before shipping, replace
  * the comment below with a real check, e.g.

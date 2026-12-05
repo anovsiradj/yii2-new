@@ -14,7 +14,7 @@ use yii\web\UploadedFile;
  * directories under @storage (uploads, backups).
  *
  * `storage/` is NOT inside public/ and must never be symlinked into it
- * (FR-8.3/NFR-1.2): files are served through app/controllers/FileController.php
+ * (FR-8.3/NFR-1): files are served through app/controllers/FileController.php
  * so the application can authorize every download.
  */
 class Storage extends Component

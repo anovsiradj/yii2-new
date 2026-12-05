@@ -108,7 +108,7 @@ echo "  - composer.json updated (name, description, keywords)\n";
 
 // ---------------------------------------------------------------------------
 // 4. config/local.php — from stub.local.php (only if absent) + random
-//    cookieValidationKey (FR-1.2/FR-2.6/NFR-1.4). An existing config/local.php
+//    cookieValidationKey (FR-1.2/FR-2.6/NFR-1). An existing config/local.php
 //    is NEVER touched (AC-1). Session names are NOT written here: they derive
 //    from APP_CODE (FR-2.4/FR-4.1/FR-4.3).
 // ---------------------------------------------------------------------------

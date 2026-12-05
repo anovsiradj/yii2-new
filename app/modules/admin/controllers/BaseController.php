@@ -36,7 +36,7 @@ abstract class BaseController extends \yii\web\Controller
                     // Logout stays available to any authenticated user.
                     ['actions' => ['logout'], 'allow' => true, 'roles' => ['@']],
                     // Everything else requires the `admin` RBAC role (FR-10.3).
-                    // Authenticated non-admins get 403 here (AC-6).
+                    // Authenticated non-admins get 403 here (AC-10).
                     ['allow' => true, 'roles' => ['admin']],
                 ],
             ],

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Web entry point (§3.5). public/ is the ONLY web-accessible directory (NFR-1.1);
+ * Web entry point (§3.5). public/ is the ONLY web-accessible directory (NFR-1);
  * point the vhost DocumentRoot here.
  */
 

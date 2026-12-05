@@ -15,9 +15,10 @@ use app\components\Storage;
 use yii\log\FileTarget;
 use yii\rbac\DbManager;
 
-// Path aliases (@root/@app/@webroot/@src/@storage/@tests/@runtime) are registered
+// Path aliases (@root/@app/@webroot/@src/@storage/@tests) are registered
 // by config/bootstrap.php, which the `yii` entry script requires BEFORE this
 // file (§3.5) — Yii::setAlias() needs the Yii class, which is already loaded.
+// @runtime and @vendor come from the runtimePath / vendorPath keys below.
 
 $config = [
     'id' => 'yii2-new-console',

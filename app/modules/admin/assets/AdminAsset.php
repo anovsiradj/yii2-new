@@ -10,7 +10,7 @@ use yii\web\AssetBundle;
 use yii\web\YiiAsset;
 
 /**
- * Admin-module asset bundle (FR-6.1 tier "bundle class", NFR-2.3).
+ * Admin-module asset bundle (FR-6.1 tier "bundle class", NFR-2).
  *
  * Registered only by the admin layout (app/modules/admin/views/layouts/main.php),
  * so the admin assets are never loaded on the public site. Add module CSS/JS by

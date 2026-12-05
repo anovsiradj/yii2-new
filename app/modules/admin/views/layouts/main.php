@@ -10,7 +10,7 @@ use yii\bootstrap5\NavBar;
 /** @var yii\web\View $this */
 ?>
 <?php $this->beginPage() ?>
-<?php // NFR-2.3: admin assets are registered ONLY here — never on the public site.
+<?php // NFR-2: admin assets are registered ONLY here — never on the public site.
 AdminAsset::register($this); ?>
 <!DOCTYPE html>
 <html lang="<?= Yii::$app->language ?>">

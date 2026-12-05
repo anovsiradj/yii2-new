@@ -25,7 +25,7 @@ Yii::setAlias('@root', $root);
 // @app — runtime application code: controllers, models, services, modules.
 // (Set explicitly: Yii would otherwise derive it from the config directory.)
 Yii::setAlias('@app', $root . '/app');
-// @webroot — the web docroot; the ONLY web-accessible directory (NFR-1.1).
+// @webroot — the web docroot; the ONLY web-accessible directory (NFR-1).
 Yii::setAlias('@webroot', $root . '/public');
 // @src — supporting material: migrations, asset sources, static files.
 Yii::setAlias('@src', $root . '/src');
@@ -33,10 +33,11 @@ Yii::setAlias('@src', $root . '/src');
 Yii::setAlias('@storage', $root . '/storage');
 // @tests — Codeception test suites.
 Yii::setAlias('@tests', $root . '/tests');
-// @runtime / @vendor / @npm — left at their Yii2 defaults
-// (@runtime follows @app; @vendor follows vendorPath; @npm is overridden by
-// config/web.php + config/console.php, because Yii's default points at
-// app/node_modules while the asset packages live in vendor/npm-asset).
+// @runtime / @vendor / @npm are NOT set here — they come from the config files:
+// `runtimePath => '@root/runtime'` and `vendorPath => '@root/vendor'` (Yii's
+// defaults derive them from basePath = @app → app/runtime and app/vendor,
+// which is wrong for this layout), plus the `aliases` key, which maps @npm to
+// '@vendor/npm-asset' (Yii's default points at app/node_modules).
 
 // @web from APP_URL — used by console commands that generate URLs.
 // In web requests, yii\web\Request::init() overrides this with the derived
