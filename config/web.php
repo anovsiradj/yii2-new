@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Web application configuration (FR-2.2).
+ * Web application configuration (FR-2.5).
  *
  * Merge order:
  *   1. base config (below)
@@ -23,7 +23,7 @@ use yii\rbac\DbManager;
 // entry scripts BEFORE this file — §3.5). This file is a pure config array.
 $code = (string) ($_ENV['APP_CODE'] ?? 'app');
 
-// Asset publishing flags (NFR-2.2). The defaults are disk-efficient: assets
+// Asset publishing flags (NFR-2). The defaults are disk-efficient: assets
 // are published as SYMLINKS, so nothing is duplicated on disk and a source
 // edit is visible immediately. `forceCopy` therefore stays off; it is only
 // turned on automatically when `linkAssets` is disabled, because without
@@ -116,7 +116,7 @@ $config = [
             'hostInfo' => (string) ($_ENV['APP_URL'] ?? '') ?: null,
             'rules' => [],
         ],
-        // NFR-2.2: disk-efficient asset publishing.
+        // NFR-2: disk-efficient asset publishing.
         //   linkAssets      = true  → published as symlinks (no copy on disk)
         //   forceCopy       = false → never re-copy (moot while linkAssets is on)
         //   appendTimestamp = true  → ?v=<mtime> on every asset URL (cache busting)
@@ -145,14 +145,14 @@ if (YII_ENV !== 'prod' && class_exists(yii\gii\Module::class)) {
     $config['modules']['gii'] = ['class' => yii\gii\Module::class];
 }
 
-// config/modules/*.php — module configuration fragments (FR-2.2).
+// config/modules/*.php — module configuration fragments (FR-2.5).
 $moduleConfigs = glob(__DIR__ . '/modules/*.php', GLOB_NOSORT) ?: [];
 sort($moduleConfigs);
 foreach ($moduleConfigs as $file) {
     $config = yii\helpers\ArrayHelper::merge($config, require $file);
 }
 
-// config/local.php — environment-specific overrides, gitignored (FR-2.3).
+// config/local.php — environment-specific overrides, gitignored (FR-2.6).
 if (is_file(__DIR__ . '/local.php')) {
     $config = yii\helpers\ArrayHelper::merge($config, require __DIR__ . '/local.php');
 }

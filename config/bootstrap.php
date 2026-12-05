@@ -14,7 +14,7 @@ declare(strict_types=1);
  *   - require Yii.php itself,
  *   - return anything.
  *
- * DSN normalization lives here (Option A) so web and console share one code path.
+ * DSN normalization lives here so web and console share one code path.
  */
 
 $root = dirname(__DIR__);

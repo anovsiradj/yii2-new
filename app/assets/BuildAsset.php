@@ -21,7 +21,7 @@ use yii\web\AssetBundle;
  *
  *     \app\assets\BuildAsset::register($this);
  *
- * The template ships without a build step (FR-6.1) — register this bundle
+ * The template ships without a build step (FR-6.3) — register this bundle
  * only after a build tool writes its output into `public/assets/build/`.
  * `public/assets/` stays gitignored (FR-6.4), so the compiled files are
  * produced on deploy, never committed.

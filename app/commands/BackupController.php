@@ -24,7 +24,7 @@ class BackupController extends Controller
     public function actionCreate(): int
     {
         // The DSN comes from the db component, not from $_ENV: config/local.php
-        // may override it (FR-2.5), and the backup must dump the database the
+        // may override it (FR-2.6), and the backup must dump the database the
         // application actually talks to.
         $dsn = (string) Yii::$app->db->dsn;
         $driver = strtolower((string) (preg_match('/^([a-z0-9]+):/', $dsn, $m) ? $m[1] : ''));
@@ -41,7 +41,7 @@ class BackupController extends Controller
         $port = isset($options['port']) ? (int) $options['port'] : null;
 
         // Credentials come from the db component as well (config/local.php may
-        // override them, FR-2.5) — the dump must use the same account as the app.
+        // override them, FR-2.6) — the dump must use the same account as the app.
         $username = (string) (Yii::$app->db->username ?? '');
         $password = (string) (Yii::$app->db->password ?? '');
 

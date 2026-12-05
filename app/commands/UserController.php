@@ -11,7 +11,7 @@ use yii\console\ExitCode;
 use yii\helpers\Console;
 
 /**
- * User management (FR-10).
+ * User management (FR-11/FR-10.2).
  *
  * ./yii user/create-admin <email> <password>
  */

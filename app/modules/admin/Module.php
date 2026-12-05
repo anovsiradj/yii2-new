@@ -69,10 +69,11 @@ class Module extends \yii\base\Module implements BootstrapInterface
             'admin/<controller:\w+>/<action:\w+>' => 'admin/<controller>/<action>',
         ], false);
 
-        // --- RBAC (FR-3.3/FR-10.3) -------------------------------------------------
+        // --- RBAC (FR-10.2/FR-10.3/FR-10.4) --------------------------------------
         // Route permissions (`admin/*`, `admin/<controller>/<action>`) are seeded by
-        // `./yii rbac/init`. Enforcement happens via AccessControl on the module's
-        // base controller: app\modules\admin\controllers\BaseController.
+        // `./yii rbac/init` (FR-10.2). Enforcement happens via AccessControl on the
+        // module's base controller (FR-10.3):
+        // app\modules\admin\controllers\BaseController.
     }
 
     /**

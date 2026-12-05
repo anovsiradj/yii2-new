@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Console application configuration (FR-2.2).
+ * Console application configuration (FR-2.5).
  *
  * Merge order mirrors config/web.php:
  *   1. base config (below)
@@ -80,12 +80,14 @@ $config = [
     ],
 ];
 
+// config/modules/*.php — module configuration fragments (FR-2.5).
 $moduleConfigs = glob(__DIR__ . '/modules/*.php', GLOB_NOSORT) ?: [];
 sort($moduleConfigs);
 foreach ($moduleConfigs as $file) {
     $config = yii\helpers\ArrayHelper::merge($config, require $file);
 }
 
+// config/local.php — environment-specific overrides, gitignored (FR-2.6).
 if (is_file(__DIR__ . '/local.php')) {
     $config = yii\helpers\ArrayHelper::merge($config, require __DIR__ . '/local.php');
 }
