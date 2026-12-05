@@ -1,7 +1,7 @@
 # Extracting a module into its own application
 
 > A module is the application boundary. Separate applications are a deployment
-> decision you earn later, when infrastructure forces it. (FR-3.5, NFR-3.2)
+> decision you earn later, when infrastructure forces it. (FR-3.5, NFR-3)
 
 Extracting `admin` out of the monolith changes **no domain code**. The module
 code, `app/services/` and `app/models/` are reused as-is; only the *deployment

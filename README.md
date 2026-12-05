@@ -227,10 +227,12 @@ permission `admin/post/index`; the module-wide wildcard is `admin/*`.
   (`actionDownload`), where authorization is the application's responsibility
   (a placeholder check + TODO marks the spot).
 - Backups: `php yii backup/create` dumps MySQL/MariaDB (`mysqldump`) or
-  PostgreSQL (`pg_dump`) using the `.env` credentials into
-  `storage/backups/backup-<timestamp>.sql` and keeps only the last
-  `params['backup']['keep']` files (default 7; override in `config/local.php`).
-  SQLite is not supported (tests-only backend).
+  PostgreSQL (`pg_dump`) into `storage/backups/backup-<timestamp>.sql` and keeps
+  only the last `params['backup']['keep']` files (default 7; override in
+  `config/local.php`). The DSN and the credentials come from the `db`
+  component, so a `config/local.php` override is honoured — the dump always
+  targets the database the application itself talks to. SQLite is not supported
+  (tests-only backend).
 
 ## Frontend assets (optional)
 
@@ -311,7 +313,7 @@ When a module outgrows the monolith, promotion is mechanical — the module code
 3. Point a new Nginx server block at the new docroot.
 
 No changes are needed inside the module, the services, or the models
-(NFR-3.2). The full path — including what must be duplicated and a worked
+(NFR-3). The full path — including what must be duplicated and a worked
 before/after layout — is documented in
 [`docs/extract-module.md`](docs/extract-module.md).
 
