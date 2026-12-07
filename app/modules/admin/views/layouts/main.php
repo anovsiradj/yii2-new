@@ -33,6 +33,9 @@ NavBar::begin([
 echo Nav::widget([
     'options' => ['class' => 'navbar-nav me-auto mb-2 mb-md-0'],
     'items' => [
+        // Link back to the PUBLIC site — the admin realm is a separate module,
+        // the home page stays in the public realm (/site/index).
+        ['label' => 'Home', 'url' => ['/site/index']],
         ['label' => 'Dashboard', 'url' => ['/admin/default/index']],
         [
             'label' => 'Logout (' . Html::encode(Yii::$app->user->identity?->username ?? 'guest') . ')',
