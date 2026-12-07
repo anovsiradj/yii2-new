@@ -8,11 +8,13 @@ use yii\base\BootstrapInterface;
 use yii\web\Application as WebApplication;
 
 /**
- * Admin module — the application boundary example (FR-3.1..FR-3.5).
+ * Admin module — the application boundary example (FR-3.1..FR-3.4).
  *
- * A module is a sub-application inside the main app. Extraction to a standalone
- * application is mechanical (FR-3.5): add an entry script + config tree + Nginx
- * server block; the module code, app/services/ and app/models/ stay untouched.
+ * A module is a sub-application inside the main app: its own controllers,
+ * views, assets and session realm, mounted under its own URL prefix. How a
+ * project later promotes a module to a standalone application is a
+ * deployment decision of the project — the template ships the boundary, not
+ * a splitting guide.
  *
  * This module implements BootstrapInterface so it participates in the
  * application bootstrap phase (registered under `bootstrap` in config/web.php),
@@ -24,6 +26,17 @@ class Module extends \yii\base\Module implements BootstrapInterface
      * {@inheritdoc}
      */
     public $controllerNamespace = 'app\modules\admin\controllers';
+
+    /**
+     * {@inheritdoc}
+     *
+     * The admin module owns its layout: app/modules/admin/views/layouts/main.php.
+     * Without it, Yii2 falls back to the application layout (the public one),
+     * whose navbar logs out the PUBLIC realm (/site/logout) — the admin could
+     * not log out — and which registers the public assets instead of
+     * AdminAsset (NFR-2).
+     */
+    public $layout = 'main';
 
     /**
      * {@inheritdoc}
@@ -92,6 +105,15 @@ class Module extends \yii\base\Module implements BootstrapInterface
         $prefix = $this->getUniqueId(); // 'admin' — the module id in the URL
         $uri = (string) ($_SERVER['REQUEST_URI'] ?? '');
         $path = trim((string) (parse_url($uri, PHP_URL_PATH) ?: ''), '/');
+
+        // The app may be served under a sub-directory (baseUrl), e.g.
+        // '/myapp/public/admin/...'. The module prefix lives AFTER the baseUrl,
+        // so it has to be stripped first — otherwise the admin realm would never
+        // be detected and the identity cookie would stay the public one (FR-4.5).
+        $baseUrl = trim((string) $app->getRequest()->getBaseUrl(), '/');
+        if ($baseUrl !== '' && ($path === $baseUrl || str_starts_with($path, $baseUrl . '/'))) {
+            $path = trim(substr($path, strlen($baseUrl)), '/');
+        }
 
         return $path === $prefix || str_starts_with($path, $prefix . '/');
     }
