@@ -27,7 +27,7 @@ defined('YII_ENV') or define('YII_ENV', $_ENV['YII_ENV'] ?? 'prod');
 // 4. Yii2 base
 require $root . '/vendor/yiisoft/yii2/Yii.php';
 
-// 5. Aliases + DSN normalization
+// 5. Path aliases
 require $root . '/config/bootstrap.php';
 
 // 6. Config
