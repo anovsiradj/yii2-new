@@ -36,6 +36,6 @@ $this->title = 'Welcome';
             <li><code>storage/</code> — durable uploads &amp; backups</li>
             <li><code>runtime/</code> — cache, logs, compiled views</li>
         </ul>
-        <p>Next: read the README for how to add a module, a service, or extract a module to a standalone application.</p>
+        <p>Next: read the README for how to add a module, a service, or reshape the structure.</p>
     </div>
 </div>

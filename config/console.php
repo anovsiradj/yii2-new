@@ -8,7 +8,7 @@ declare(strict_types=1);
  * Merge order mirrors config/web.php:
  *   1. base config (below)
  *   2. config/modules/*.php
- *   3. config/local.php
+ *   3. config/local.php — optional, merged only when present
  */
 
 use app\components\Storage;
@@ -57,8 +57,9 @@ $config = [
         ],
         'db' => [
             'class' => yii\db\Connection::class,
-            'dsn' => (string) ($_ENV['DB_DSN'] ?? 'mysql:host=127.0.0.1;port=3306;dbname=myapp'),
-            'username' => (string) ($_ENV['DB_USERNAME'] ?? 'root'),
+            // The DSN is used verbatim — there is no builder (FR-2.8).
+            'dsn' => (string) ($_ENV['DB_DSN'] ?? ''),
+            'username' => (string) ($_ENV['DB_USERNAME'] ?? ''),
             'password' => (string) ($_ENV['DB_PASSWORD'] ?? ''),
             // No hard-coded charset — see config/web.php (driver-specific, NFR-4).
         ],
@@ -87,7 +88,8 @@ foreach ($moduleConfigs as $file) {
     $config = yii\helpers\ArrayHelper::merge($config, require $file);
 }
 
-// config/local.php — environment-specific overrides, gitignored (FR-2.6).
+// config/local.php — optional overrides, merged only when the file exists
+// (FR-2.6). It is gitignored and never created by the template.
 if (is_file(__DIR__ . '/local.php')) {
     $config = yii\helpers\ArrayHelper::merge($config, require __DIR__ . '/local.php');
 }

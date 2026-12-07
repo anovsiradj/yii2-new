@@ -36,7 +36,8 @@ $config['components']['db']['dsn'] = TestDatabase::dsn();
 $config['components']['db']['username'] = null;
 $config['components']['db']['password'] = null;
 
-// Tests must run even when config/local.php does not exist (fresh git clone).
+// The suites run without a generated cookieValidationKey too (the test
+// bootstrap only needs .env to exist).
 if (empty($config['components']['request']['cookieValidationKey'])) {
     $config['components']['request']['cookieValidationKey'] = 'test-cookie-validation-key-0123456789';
 }
