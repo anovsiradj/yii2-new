@@ -27,27 +27,24 @@ has a clear module boundary, a service layer, and a lifecycle-based folder tree.
     git clone git@github.com:anovsiradj/yii2-new.git my-app
     cd my-app
     composer install
-    php init
 
-`init` prompts for `APP_NAME`, `APP_CODE` and `APP_URL`, then:
+Composer does the setup, through two scripts in `composer.json`:
 
-- copies `stub.env` → `.env` (only if `.env` is absent) and writes the prompted
-  values into it,
-- copies `config/stub.local.php` → `config/local.php` (only if absent) and
-  writes a random 32-character `cookieValidationKey` into it,
-- updates `composer.json` (`name`, `description`, `keywords`),
-- prints the post-install checklist.
+- `post-root-package-install` copies `stub.env` → `.env` (only if `.env` is
+  absent),
+- `post-create-project-cmd` appends a random `YII_REQUEST_COOKIEVALIDATIONKEY`
+  to `.env`.
 
-`init` is idempotent: an existing `.env` or `config/local.php` is **never**
-overwritten — re-running it only refreshes the `composer.json` metadata.
+The key script only runs on `create-project`: in the clone flow, add
+`YII_REQUEST_COOKIEVALIDATIONKEY` to `.env` yourself.
 
-Without `init` the app still boots: the entry scripts fall back to `stub.env`
-when `.env` is missing (AC-1).
+`.env` is **required**: the entry scripts load it directly and the app refuses
+to start without it. There is no fallback to `stub.env`.
 
 ## First run
 
-    # .env was created from stub.env by init
-    # edit .env with DB credentials
+    # .env was created from stub.env by composer install
+    # edit .env: APP_NAME, APP_CODE, APP_URL and the DB credentials
     php yii migrate
     php yii rbac/init
     php yii user/create-admin admin@example.test password
@@ -65,7 +62,7 @@ when `.env` is missing (AC-1).
     config/     configuration
     public/     web docroot
     runtime/    ephemeral — cache, logs
-    stub.env    env template; init copies → .env
+    stub.env    env template; composer copies → .env
 
 **The rule:** *`app/` runs; `src/` ships with the code but doesn't execute per
 request; `storage/` survives; `runtime/` is disposable.*
@@ -84,8 +81,8 @@ request; `storage/` survives; `runtime/` is disposable.*
 | `src/assets/build/` | Build-tool sources (Vue/React/SCSS) — optional |
 | `src/files/` | Static fixtures, templates, samples |
 | `storage/uploads/`, `storage/backups/` | Durable runtime data (content gitignored) |
-| `config/stub.local.php` | Tracked template; `init` copies → `config/local.php` |
-| `docs/extract-module.md` | How to promote a module to its own application |
+| `config/stub.local.php` | Tracked preset for `config/local.php` — copy it yourself (`cp config/stub.local.php config/local.php`) |
+| `config/local.php` | Optional overrides, merged last when the file exists (gitignored) |
 
 ### `.gitignore` convention
 
@@ -121,12 +118,12 @@ folders, so there is no mental translation step.
 The entry scripts own the boot order — `public/index.php` and `yii` are
 self-documenting:
 
-    autoload → dotenv (.env, fallback stub.env) → YII_DEBUG/YII_ENV → Yii.php
+    autoload → dotenv (.env) → YII_DEBUG/YII_ENV → Yii.php
              → config/bootstrap.php → config → run
 
-`config/bootstrap.php` only registers the path aliases, derives `@web` from
-`APP_URL`, normalizes the DB name and builds the DSN when `DB_DSN` is empty.
-It does **not** load the autoloader, `.env`, the constants or `Yii.php`.
+`config/bootstrap.php` only registers the path aliases and derives `@web` from
+`APP_URL`. It does **not** load the autoloader, `.env`, the constants or
+`Yii.php`.
 
 ## Console commands
 
@@ -140,20 +137,25 @@ It does **not** load the autoloader, `.env`, the constants or `Yii.php`.
 
 ## Environment
 
-Environment is loaded with `symfony/dotenv` from `.env` (generated from
-`stub.env` by `init`; the file itself is gitignored). Yii2 constants are mapped:
+Environment is loaded with `symfony/dotenv` from `.env` (copied from `stub.env`
+by `composer install`; the file itself is gitignored). The file is **required** —
+there is no fallback to `stub.env`. The environment constants use the Yii2
+names — `YII_ENV` and `YII_DEBUG` — and `$_ENV` is the only source (there is no
+`$_SERVER` fallback):
 
-    APP_ENV   → YII_ENV        (dev, test, prod)
-    APP_DEBUG → YII_DEBUG      (0, 1)
-    APP_URL   → @web base
-    APP_CODE  → session/cookie/cache prefix
-    APP_NAME  → Yii::$app->name
+    YII_ENV    → YII_ENV        (dev, test, prod)
+    YII_DEBUG  → YII_DEBUG      (0, 1)
+    APP_URL    → @web base
+    APP_CODE   → session/cookie/cache prefix
+    APP_NAME   → Yii::$app->name
 
-`DB_DBNAME`, `DB_NAME`, and `DB_DATABASE` are all accepted (precedence:
-`DB_DBNAME` > `DB_NAME` > `DB_DATABASE`). `DB_DSN` is used **verbatim** when
-it is set and non-empty; otherwise the app builds
-`mysql:host=${DB_HOST};port=${DB_PORT};dbname=${DB_DBNAME}`. Keep `DB_DSN` and
-the name variable consistent — `stub.env` says so in a comment.
+`DB_DSN` is used **verbatim** — there is no builder, so the DSN is whatever the
+developer writes (`mysql:host=…;dbname=…`, `pgsql:host=…;dbname=…`). The
+credentials are `DB_USERNAME` / `DB_PASSWORD`.
+
+`YII_REQUEST_COOKIEVALIDATIONKEY` is the CSRF/cookie validation secret. The
+composer script appends a random one to `.env` on `create-project`; in
+production it must be set — an empty key is fatal.
 
 `symfony/var-dumper` is a main dependency: `dump()` / `dd()` are available in
 every environment, including `composer install --no-dev` production installs.
@@ -286,6 +288,8 @@ Apache needs `Options FollowSymLinks` for symlinked assets — the shipped
 
     composer test          # vendor/bin/codecept run — unit + functional + acceptance
 
+The suites need the same `.env` as the app (`composer install` creates it).
+
 Acceptance tests need a real web server; they are skipped automatically when
 none is listening. Start one to include them:
 
@@ -294,38 +298,34 @@ none is listening. Start one to include them:
 Functional tests verify the admin session isolation: admin login does not affect
 the public session and vice versa.
 
+A **browser** E2E suite for the admin module lives in `tests/e2e/`. It is driven
+through the Chrome DevTools MCP — a real browser, so it covers what the HTTP
+suites cannot: the admin layout, the real POST logout, the cookie names on the
+wire and the redirect chain.
+
+| File | Purpose |
+|---|---|
+| `tests/e2e/admin-browser.md` | The cases, the MCP calls and the recorded evidence of the last run |
+| `tests/e2e/fixtures.php` | The fixtures: an admin user and a user without the `admin` role |
+
+    php tests/e2e/fixtures.php create   # seed the fixtures (idempotent)
+    php tests/e2e/fixtures.php status   # show their ids and roles
+    php tests/e2e/fixtures.php delete   # remove them again
+
 The test suites run against a disposable SQLite database (`runtime/test.db`)
 that is rebuilt from the shipped migration on every run:
 
 | File | Purpose |
 |---|---|
-| `tests/_bootstrap.php` | Boots the app in `APP_ENV=test` before the suites start |
+| `tests/_bootstrap.php` | Boots the app in `YII_ENV=test` before the suites start |
 | `config/test.php` | The test application config (module-yii2 entry) |
 | `tests/unit.suite.yml`, `tests/functional.suite.yml`, `tests/acceptance.suite.yml` | Suite configuration |
-
-## Extract a module to a separate application
-
-When a module outgrows the monolith, promotion is mechanical — the module code,
-`app/services/` and `app/models/` stay untouched:
-
-1. Create the new entry script + config tree (same merge order as
-   `config/web.php`: base → `config/modules/*.php` → `config/local.php`).
-2. Reuse `app/modules/<id>/`, `app/services/`, `app/models/` — either by pointing
-   the new app's PSR-4 autoload at this repository, or by extracting them into a
-   shared Composer package.
-3. Point a new Nginx server block at the new docroot.
-
-No changes are needed inside the module, the services, or the models
-(NFR-3). The full path — including what must be duplicated and a worked
-before/after layout — is documented in
-[`docs/extract-module.md`](docs/extract-module.md).
 
 ## Deploy
 
 1. `composer install --no-dev --optimize-autoloader`
-2. Create `.env` from `stub.env` with production credentials
-   (`APP_ENV=prod`, `APP_DEBUG=0`); run `php init` if `config/local.php`
-   is missing.
+2. Provide `.env` with production credentials (`YII_ENV=prod`, `YII_DEBUG=0`,
+   the DB DSN and a `YII_REQUEST_COOKIEVALIDATIONKEY`).
 3. Ensure `runtime/`, `storage/`, `public/assets/` are writable by the web user.
 4. Configure the web server docroot → `public/` (never the project root).
 5. `php yii migrate --interactive=0` (up-only), then `php yii rbac/init` on
@@ -334,7 +334,7 @@ before/after layout — is documented in
 
 `composer.lock` is committed — the deployed dependency set is the locked one.
 `yiisoft/yii2-gii` is a `require-dev` dependency and is enabled in
-`config/web.php` only when `APP_ENV !== 'prod'`; a `--no-dev` production
+`config/web.php` only when `YII_ENV !== 'prod'`; a `--no-dev` production
 install has no code generator.
 
 Assets are published as symlinks (see [Asset publishing](#asset-publishing)),
