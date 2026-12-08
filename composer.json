@@ -48,7 +48,11 @@
         "post-root-package-install": [
             "@php -r \"file_exists('.env') || copy('stub.env', '.env');\""
         ],
+        "post-install-cmd": [
+            "@php -r \"file_exists('.env') || copy('stub.env', '.env');\""
+        ],
         "post-create-project-cmd": [
+            "yii\\composer\\Installer::postCreateProject",
             "@php -r \"file_put_contents('.env', PHP_EOL.'YII_REQUEST_COOKIEVALIDATIONKEY='.bin2hex(random_bytes(16)).PHP_EOL, FILE_APPEND);\""
         ],
         "test": "vendor/bin/codecept run"
