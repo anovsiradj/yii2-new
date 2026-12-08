@@ -28,12 +28,13 @@ has a clear module boundary, a service layer, and a lifecycle-based folder tree.
     cd my-app
     composer install
 
-Composer does the setup, through two scripts in `composer.json`:
+Composer does the setup, through the scripts in `composer.json`:
 
-- `post-root-package-install` copies `stub.env` → `.env` (only if `.env` is
-  absent),
-- `post-create-project-cmd` appends a random `YII_REQUEST_COOKIEVALIDATIONKEY`
-  to `.env`.
+- `post-root-package-install` (create-project) and `post-install-cmd` (every
+  `composer install`) copy `stub.env` → `.env` — only if `.env` is absent,
+- `post-create-project-cmd` sets the writable-directory permissions
+  (`runtime`, `storage`, `public/assets` → `0777`, `yii` → `0755`) and appends
+  a random `YII_REQUEST_COOKIEVALIDATIONKEY` to `.env`.
 
 The key script only runs on `create-project`: in the clone flow, add
 `YII_REQUEST_COOKIEVALIDATIONKEY` to `.env` yourself.
@@ -324,8 +325,9 @@ that is rebuilt from the shipped migration on every run:
 ## Deploy
 
 1. `composer install --no-dev --optimize-autoloader`
-2. Provide `.env` with production credentials (`YII_ENV=prod`, `YII_DEBUG=0`,
-   the DB DSN and a `YII_REQUEST_COOKIEVALIDATIONKEY`).
+2. **Edit the generated `.env`** — the install copies `stub.env`, so it carries
+   the development defaults. Set the production values: `YII_ENV=prod`,
+   `YII_DEBUG=0`, the DB DSN and a `YII_REQUEST_COOKIEVALIDATIONKEY`.
 3. Ensure `runtime/`, `storage/`, `public/assets/` are writable by the web user.
 4. Configure the web server docroot → `public/` (never the project root).
 5. `php yii migrate --interactive=0` (up-only), then `php yii rbac/init` on
