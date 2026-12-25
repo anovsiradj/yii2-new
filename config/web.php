@@ -8,7 +8,6 @@ declare(strict_types=1);
  * Merge order:
  *   1. base config (below)
  *   2. config/modules/*.php — module configuration fragments
- *   3. config/local.php     — optional overrides, merged only when present
  */
 
 use app\components\Storage;
@@ -152,12 +151,6 @@ $moduleConfigs = glob(__DIR__ . '/modules/*.php', GLOB_NOSORT) ?: [];
 sort($moduleConfigs);
 foreach ($moduleConfigs as $file) {
     $config = yii\helpers\ArrayHelper::merge($config, require $file);
-}
-
-// config/local.php — optional overrides, merged only when the file exists
-// (FR-2.6). It is gitignored and never created by the template.
-if (is_file(__DIR__ . '/local.php')) {
-    $config = yii\helpers\ArrayHelper::merge($config, require __DIR__ . '/local.php');
 }
 
 // cookieValidationKey — from .env (YII_REQUEST_COOKIEVALIDATIONKEY, appended by

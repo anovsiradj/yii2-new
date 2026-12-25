@@ -8,7 +8,6 @@ declare(strict_types=1);
  * Merge order mirrors config/web.php:
  *   1. base config (below)
  *   2. config/modules/*.php
- *   3. config/local.php — optional, merged only when present
  */
 
 use app\components\Storage;
@@ -88,15 +87,8 @@ foreach ($moduleConfigs as $file) {
     $config = yii\helpers\ArrayHelper::merge($config, require $file);
 }
 
-// config/local.php — optional overrides, merged only when the file exists
-// (FR-2.6). It is gitignored and never created by the template.
-if (is_file(__DIR__ . '/local.php')) {
-    $config = yii\helpers\ArrayHelper::merge($config, require __DIR__ . '/local.php');
-}
-
 // Web-only component overrides must not leak into the console application:
-// - `session` is not a console component (config/local.php adds one without a
-//   `class`, which is valid for web where it merges with the core component);
+// - `session` is not a console component;
 // - the console Request has no cookies, so `cookieValidationKey` is invalid here.
 unset($config['components']['session']);
 unset($config['components']['request']['cookieValidationKey']);
