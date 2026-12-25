@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "210e23be714e6e4a6144b858a396a906",
+    "content-hash": "6f585a1964221e0a16cab3c9ccdac500",
     "packages": [
         {
             "name": "cebe/markdown",
@@ -876,6 +876,75 @@
             ],
             "time": "2025-02-13T20:59:36+00:00",
             "published-time": "2025-02-13T20:59:50+00:00"
+        },
+        {
+            "name": "yiisoft/yii2-jquery",
+            "version": "dev-master",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/yiisoft/yii2-jquery.git",
+                "reference": "bb844d5752473ea464319fa1fa53c6e779d26a8c"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/yiisoft/yii2-jquery/zipball/bb844d5752473ea464319fa1fa53c6e779d26a8c",
+                "reference": "bb844d5752473ea464319fa1fa53c6e779d26a8c",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.3",
+                "yiisoft/yii2": "^22.0@dev"
+            },
+            "require-dev": {
+                "maglnet/composer-require-checker": "^4.17",
+                "php-forge/foxy": "^0.2",
+                "phpstan/extension-installer": "^1.4",
+                "phpstan/phpstan-strict-rules": "^2.0.3",
+                "phpunit/phpunit": "^11.5",
+                "rector/rector": "^2.1",
+                "symplify/easy-coding-standard": "^13.0",
+                "yii2-extensions/phpstan": "^0.4"
+            },
+            "default-branch": true,
+            "type": "yii2-extension",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "yii\\jquery\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "BSD-3-Clause"
+            ],
+            "description": "jQuery integration layer for Yii2 asset bundles, client validation scripts, and widget client scripts.",
+            "keywords": [
+                "assets",
+                "jquery",
+                "validation",
+                "widgets",
+                "yii2"
+            ],
+            "support": {
+                "issues": "https://github.com/yiisoft/yii2-jquery/issues",
+                "source": "https://github.com/yiisoft/yii2-jquery/tree/master"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/yiisoft",
+                    "type": "github"
+                },
+                {
+                    "url": "https://opencollective.com/yiisoft",
+                    "type": "open_collective"
+                }
+            ],
+            "time": "2026-12-18T23:29:34+00:00",
+            "published-time": "2026-12-18T23:29:39+00:00"
         }
     ],
     "packages-dev": [
@@ -5698,7 +5767,8 @@
         "yiisoft/yii2": 20,
         "yiisoft/yii2-bootstrap5": 20,
         "yiisoft/yii2-coding-standards": 20,
-        "yiisoft/yii2-gii": 20
+        "yiisoft/yii2-gii": 20,
+        "yiisoft/yii2-jquery": 20
     },
     "prefer-stable": false,
     "prefer-lowest": false,

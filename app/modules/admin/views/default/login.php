@@ -5,6 +5,7 @@ declare(strict_types=1);
 use app\models\LoginForm;
 use yii\bootstrap5\ActiveForm;
 use yii\bootstrap5\Html;
+use yii\jquery\widgets\ActiveFormClientScript;
 
 /** @var yii\web\View $this */
 /** @var LoginForm $model */
@@ -20,6 +21,7 @@ $this->title = 'Admin Login';
                 'id' => 'login-form',
                 'enableAjaxValidation' => false,
                 'enableClientValidation' => true,
+                'clientScript' => ['class' => ActiveFormClientScript::class],
             ]); ?>
 
             <?= $form->field($model, 'username')->textInput(['autofocus' => true]) ?>
