@@ -41,5 +41,12 @@ Yii::setAlias('@tests', $root . '/tests');
 // In web requests, yii\web\Request::init() overrides this with the derived
 // base URL, so the value here only affects console (§3.5 note).
 if (!empty($_ENV['APP_URL'])) {
-    Yii::setAlias('@web', rtrim((string) $_ENV['APP_URL'], '/'));
+	Yii::setAlias('@web', rtrim((string) $_ENV['APP_URL'], '/'));
 }
+
+Yii::$container->set(yii\bootstrap5\ActiveForm::class, [
+	'enableAjaxValidation' => false,
+	'validateOnChange' => false,
+	'validateOnBlur' => false,
+	'clientScript' => ['class' => \yii\jquery\widgets\ActiveFormClientScript::class],
+]);

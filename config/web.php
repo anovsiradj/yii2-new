@@ -45,7 +45,11 @@ $config = [
     'aliases' => [
         '@npm' => '@vendor/npm-asset',
     ],
-    'bootstrap' => ['log', 'admin'], // `admin` is bootstrapped so Module::bootstrap() runs
+    'bootstrap' => [
+        \yii\jquery\Bootstrap::class,
+        'log',
+        'admin',
+    ], // `admin` is bootstrapped so Module::bootstrap() runs
                                      // before the request (and before the session opens).
     'components' => [
         'request' => [

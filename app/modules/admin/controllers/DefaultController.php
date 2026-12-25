@@ -14,30 +14,30 @@ use yii\web\Response;
  */
 class DefaultController extends BaseController
 {
-    public function actionIndex(): string
-    {
-        return $this->render('index');
-    }
+	public function actionIndex(): string
+	{
+		return $this->render('index');
+	}
 
-    public function actionLogin(): Response|string
-    {
-        if (!Yii::$app->user->isGuest) {
-            return $this->redirect(['default/index']);
-        }
+	public function actionLogin(): Response|string
+	{
+		if (!Yii::$app->user->isGuest) {
+			return $this->redirect(['default/index']);
+		}
 
-        $model = new LoginForm();
-        if ($model->load(Yii::$app->request->post()) && $model->login()) {
-            return $this->redirect(['default/index']);
-        }
-        $model->password = '';
+		$model = new LoginForm();
+		if ($model->load(Yii::$app->request->post()) && $model->login()) {
+			return $this->redirect(['default/index']);
+		}
+		$model->password = '';
 
-        return $this->render('login', ['model' => $model]);
-    }
+		return $this->render('//site/login', ['model' => $model]);
+	}
 
-    public function actionLogout(): Response
-    {
-        Yii::$app->user->logout();
+	public function actionLogout(): Response
+	{
+		Yii::$app->user->logout();
 
-        return $this->redirect(['default/login']);
-    }
+		return $this->redirect(['default/login']);
+	}
 }

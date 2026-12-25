@@ -17,8 +17,7 @@
         "npm-asset/jquery": "^3.7",
         "npm-asset/punycode": "^2.3",
         "npm-asset/inputmask": "^5.0",
-        "npm-asset/yii2-pjax": "^2.0",
-        "yiisoft/yii2-jquery": "@dev"
+        "npm-asset/yii2-pjax": "^2.0"
     },
     "require-dev": {
         "codeception/codeception": "^5.0",
