@@ -1,6 +1,12 @@
 {
   "name": "@anovsiradj/yii2-new",
   "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
   "dependencies": {
     "bootstrap": "^6.0.0-alpha.2",
     "bootstrap5": "npm:bootstrap@^5.3.9",
@@ -9,5 +15,11 @@
     "jquery-ui": "^1.14.2",
     "react": "^19.3.1",
     "vue": "^3.5.48"
+  },
+  "devDependencies": {
+    "@vitejs/devtools": "^0.9.2",
+    "@vitejs/devtools-rolldown": "^0.9.2",
+    "@vitejs/devtools-vite": "^0.9.2",
+    "vite": "^8.4.6"
   }
 }
