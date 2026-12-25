@@ -82,9 +82,6 @@ request; `storage/` survives; `runtime/` is disposable.*
 | `src/assets/build/` | Build-tool sources (Vue/React/SCSS) — optional |
 | `src/files/` | Static fixtures, templates, samples |
 | `storage/uploads/`, `storage/backups/` | Durable runtime data (content gitignored) |
-| `config/stub.local.php` | Tracked preset for `config/local.php` — copy it yourself (`cp config/stub.local.php config/local.php`) |
-| `config/local.php` | Optional overrides, merged last when the file exists (gitignored) |
-
 ### `.gitignore` convention
 
 Generated folders are ignored **per folder**, never with `.gitkeep` files:
@@ -93,7 +90,6 @@ Generated folders are ignored **per folder**, never with `.gitkeep` files:
 |---|---|
 | `.gitignore` (root) | `/.env`, `/vendor/` |
 | `runtime/.gitignore`, `public/assets/.gitignore`, `tests/_output/.gitignore`, `storage/uploads/.gitignore`, `storage/backups/.gitignore` | `*` + `!.gitignore` |
-| `config/.gitignore` | `local.php` |
 
 The folder itself stays in the repository (so it exists after a fresh clone);
 only its content is ignored.
@@ -234,11 +230,10 @@ permission `admin/post/index`; the module-wide wildcard is `admin/*`.
   (a placeholder check + TODO marks the spot).
 - Backups: `php yii backup/create` dumps MySQL/MariaDB (`mysqldump`) or
   PostgreSQL (`pg_dump`) into `storage/backups/backup-<timestamp>.sql` and keeps
-  only the last `params['backup']['keep']` files (default 7; override in
-  `config/local.php`). The DSN and the credentials come from the `db`
-  component, so a `config/local.php` override is honoured — the dump always
-  targets the database the application itself talks to. SQLite is not supported
-  (tests-only backend).
+  only the last `params['backup']['keep']` files (default 7; override via
+  `.env`). The DSN and the credentials come from the `db` component — the dump
+  always targets the database the application itself talks to. SQLite is not
+  supported (tests-only backend).
 
 ## Frontend assets (optional)
 
