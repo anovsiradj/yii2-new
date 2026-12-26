@@ -20,11 +20,10 @@ require $root . '/vendor/autoload.php';
 
 // 3. Yii2 environment constants — must be defined before Yii.php
 //    The env vars use the Yii2 constant names; $_ENV is the only source.
-defined('YII_DEBUG') or define(
-    'YII_DEBUG',
-    filter_var($_ENV['YII_DEBUG'] ?? '0', FILTER_VALIDATE_BOOL)
-);
-defined('YII_ENV') or define('YII_ENV', $_ENV['YII_ENV'] ?? 'prod');
+//    These are guaranteed undefined here (fresh PHP process, autoload does
+//    not define them), so no `defined()` guard is needed.
+define('YII_DEBUG', filter_var($_ENV['YII_DEBUG'] ?? '0', FILTER_VALIDATE_BOOL));
+define('YII_ENV', $_ENV['YII_ENV'] ?? 'prod');
 
 // 4. Yii2 base
 require $root . '/vendor/yiisoft/yii2/Yii.php';

@@ -24,9 +24,10 @@ require $root . '/vendor/autoload.php';
 // 2. Load .env (same step as the entry scripts — .env always exists)
 (new Symfony\Component\Dotenv\Dotenv())->loadEnv($root . '/.env', 'YII_ENV');
 
-// 3. Yii2 environment constants — must be defined before Yii.php
-defined('YII_DEBUG') or define('YII_DEBUG', true);
-defined('YII_ENV') or define('YII_ENV', 'test');
+// 3. Yii2 environment constants — must be defined before Yii.php.
+//    Guaranteed undefined here (fresh PHP process), so no `defined()` guard.
+define('YII_DEBUG', true);
+define('YII_ENV', 'test');
 
 // 4. Yii2 base
 require $root . '/vendor/yiisoft/yii2/Yii.php';
